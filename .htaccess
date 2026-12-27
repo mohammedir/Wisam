@@ -1,0 +1,13 @@
+# يمنع فتح ملفات المشروع مثل .env من المتصفح عند وضعه داخل htdocs
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ - [L]
+    RewriteRule ^index\.php$ - [L]
+    RewriteRule ^public(/|$) - [L]
+    RewriteRule ^ - [F]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^(\.|artisan|composer)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
