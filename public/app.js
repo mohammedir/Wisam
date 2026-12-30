@@ -95,22 +95,26 @@ window.wisam = (() => {
   }));
   all('[data-preset]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.preset.split(','); all('[name="permissions[]"]').forEach(i => i.checked = p.includes(i.value)); }));
   // تحديد الطلاب للتصدير، ويبقى التحديد عند الانتقال بين الصفحات والبحث
-  const sheet = document.getElementById('export');
-  if (sheet) {
+  const sheet = document.getElementById('export'), bar = document.querySelector('.picked');
+  if (bar) {
     let ids = new Set(); try { ids = new Set(JSON.parse(sessionStorage.getItem('picked') || '[]')); } catch {}
-    const bar = document.querySelector('.picked'), picks = all('.pick'), every = document.getElementById('pick-all'), scope = v => sheet.querySelector(`[name=scope][value=${v}]`), boxes = all('[name="columns[]"]', sheet), err = sheet.querySelector('.err');
+    const picks = all('.pick'), every = document.getElementById('pick-all'), scope = v => sheet.querySelector(`[name=scope][value=${v}]`);
     const draw = () => {
       picks.forEach(p => p.checked = ids.has(p.value));
       if (every) every.checked = picks.length > 0 && picks.every(p => p.checked);
       bar.hidden = !ids.size; bar.querySelector('b').textContent = 'محدد: ' + ids.size + ' طالب';
+      try { sessionStorage.setItem('picked', JSON.stringify([...ids])); } catch {}
+      if (!sheet) return;
       sheet.querySelector('output').textContent = ids.size; sheet.querySelector('[name=ids]').value = [...ids].join(','); scope('selected').disabled = !ids.size;
       if (!ids.size) scope('all').checked = true;
-      try { sessionStorage.setItem('picked', JSON.stringify([...ids])); } catch {}
     };
     const put = (p, on) => on ? ids.add(p.value) : ids.delete(p.value);
     picks.forEach(p => p.addEventListener('change', () => { put(p, p.checked); draw(); }));
     every?.addEventListener('change', () => { picks.forEach(p => put(p, every.checked)); draw(); });
     document.getElementById('pick-none').addEventListener('click', () => { ids.clear(); draw(); });
+    draw();
+    if (sheet) {
+    const boxes = all('[name="columns[]"]', sheet), err = sheet.querySelector('.err');
     try { const c = JSON.parse(localStorage.getItem('columns')); if (c?.length) boxes.forEach(b => b.checked = c.includes(b.value)); } catch {}
     all('[data-open=export]').forEach(b => b.addEventListener('click', () => { err.textContent = ''; scope(ids.size ? 'selected' : 'all').checked = true; sheet.showModal(); }));
     all('[data-all]', sheet).forEach(b => b.addEventListener('click', () => boxes.forEach(x => x.checked = b.dataset.all === '1')));
@@ -121,7 +125,7 @@ window.wisam = (() => {
       try { localStorage.setItem('columns', JSON.stringify(c)); } catch {}
       setTimeout(() => sheet.close(), 300);
     });
-    draw();
+    }
   }
   // صفحة تصدير التقارير
   const rep = document.getElementById('reports');
@@ -142,7 +146,7 @@ window.wisam = (() => {
     // يخبر المستخدم هل يستطيع العمل على هذا الجهاز بلا إنترنت
     const sign = document.getElementById('ready'), ready = async r => {
       if (!sign) return;
-      const has = async () => 'caches' in self && await caches.has('wisam-v7') && !!(await navigator.serviceWorker.getRegistration(base))?.active?.scriptURL.endsWith('sw.js?v=7') && !!await caches.match(new URL(base + 'offline.html', location).href, { cacheName: 'wisam-v7' }) && !!await Sync.get('data');
+      const has = async () => 'caches' in self && await caches.has('wisam-v8') && !!(await navigator.serviceWorker.getRegistration(base))?.active?.scriptURL.endsWith('sw.js?v=8') && !!await caches.match(new URL(base + 'offline.html', location).href, { cacheName: 'wisam-v8' }) && !!await Sync.get('data');
       sign.hidden = false; sign.className = 'ready';
       if (r.state === 'ok' && !r.keep) return sign.textContent = 'العمل بلا إنترنت غير مفعّل. اخرج ثم ادخل مع اختيار «أبقني داخل الحساب».';
       sign.textContent = 'جارٍ تجهيز هذا الجهاز للعمل بلا إنترنت…';
@@ -172,7 +176,7 @@ window.wisam = (() => {
     });
   }
   // التثبيت كتطبيق
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js?v=7', { updateViaCache: 'none' }).catch(console.error);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js?v=8', { updateViaCache: 'none' }).catch(console.error);
   let promptEvent; const ins = document.getElementById('install');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; if (ins) ins.hidden = false; });
   ins?.addEventListener('click', async () => { promptEvent?.prompt(); await promptEvent?.userChoice; ins.hidden = true; });

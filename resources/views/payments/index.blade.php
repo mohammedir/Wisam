@@ -19,7 +19,7 @@
     @include('partials.field', ['field' => 'note', 'label' => 'ملاحظة'])</div></details>
     <div class="save"><button class="btn main">حفظ الدفعة وعرض الإيصال</button></div></form>@endif
 @endcan
-<h2>الباقي على الطلاب: <span class="bad">{{ money($debts->sum('balance')) }}</span></h2>
+<div class="head"><h2>الباقي على الطلاب: <span class="bad">{{ money($debts->sum('balance')) }}</span></h2>@can('messages.send')@can('students.view')@if ($debts->isNotEmpty())<a class="btn" href="{{ route('messages', ['owing' => 1]) }}">{!! icon('messages') !!}إرسال تذكير بالرسوم</a>@endif @endcan @endcan</div>
 @if ($debts->isEmpty())<p class="blank">لا توجد رسوم مستحقة.</p>@else
 <table class="stack"><thead><tr><th>الطالب</th><th>رقم التواصل</th><th>الدورة</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>التأخير</th><th></th></tr></thead><tbody>
 @foreach ($debts as $e)<tr><td>{{ $e->student->name }}</td><td><span dir="ltr">{{ $e->student->phone }}</span></td><td>{{ $e->course->name }}</td><td>{{ money($e->due) }}</td><td>{{ money($e->paid) }}</td><td class="bad">{{ money($e->balance) }}</td><td>@include('partials.late')</td><td>@can('payments.manage')@include('partials.pay')@endcan</td></tr>@endforeach</tbody></table>@endif

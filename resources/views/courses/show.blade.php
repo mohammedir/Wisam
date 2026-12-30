@@ -4,6 +4,7 @@
 @php $money = auth()->user()->can('payments.view'); @endphp
 <div class="head"><div><h1>{{ $course->name }}</h1><p class="mut">{{ $course->teacher->name }} · {{ config('center.billing')[$course->billing] }} {{ money($course->price) }}{{ $course->billing === 'package' ? ' لكل '.$course->package_size.' حصص' : '' }} · من {{ ar_date($course->starts_on) }}{{ $course->ends_on ? ' إلى '.ar_date($course->ends_on) : '' }}</p></div>
     <div class="row">@can('schedule.manage')<a class="btn main" href="{{ route('schedule.create', ['course_id' => $course->id]) }}">حجز حصة لهذه الدورة</a>@endcan
+    @can('messages.send')@can('students.view')@if ($rows->whereNull('left_on')->count())<a class="btn" href="{{ route('messages', ['course' => $course->id]) }}">مراسلة الطلاب</a>@endif @if ($course->active)<a class="btn" href="{{ route('messages', ['promo' => $course->id]) }}">إعلان عن الدورة</a>@endif @endcan @endcan
     @can('courses.manage')<a class="btn" href="{{ route('courses.edit', $course) }}">تعديل</a><form method="post" action="{{ route('courses.archive', $course) }}" data-confirm="{{ $course->active ? 'أرشفة الدورة وإنهاؤها اليوم؟' : 'إعادة الدورة نشطة؟' }}">@csrf<button class="btn">{{ $course->active ? 'أرشفة' : 'استعادة' }}</button></form>@endcan</div></div>
 @if ($now->isNotEmpty())@can('attendance.manage')<h2>حصة اليوم: سجّل الحضور</h2><div class="list">@foreach ($now as $s)@include('partials.session') @endforeach</div>@endcan @endif
 <h2>الطلاب ({{ $rows->whereNull('left_on')->count() }})</h2>

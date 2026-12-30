@@ -5,13 +5,14 @@
     $tiles = array_filter([
         ['students.create', 'تسجيل طالب جديد', 'students.manage', 'students'],
         ['payments', 'استلام دفعة من طالب', 'payments.manage', 'payments'],
+        ['messages', 'إرسال رسائل للطلاب', 'messages.send', 'messages'],
         ['schedule.create', 'حجز قاعة لحصة', 'schedule.manage', 'schedule'],
         ['payouts', 'دفع راتب مدرس', 'payouts.manage', 'payouts'],
         ['expenses', 'تسجيل مصروف', 'expenses.manage', 'expenses'],
         ['reports', 'معرفة الأرباح', 'reports.view', 'reports'],
         ['reports.center', 'تصدير تقرير Excel', 'reports.export', 'download'],
         ['students', 'بحث عن طالب', 'students.view', 'search'],
-    ], fn ($t) => auth()->user()->can($t[2]) && ($t[0] !== 'payments' || auth()->user()->can('payments.view')) && ($t[0] !== 'payouts' || auth()->user()->can('payouts.view')));
+    ], fn ($t) => auth()->user()->can($t[2]) && ($t[0] !== 'payments' || auth()->user()->can('payments.view')) && ($t[0] !== 'messages' || auth()->user()->can('students.view')) && ($t[0] !== 'payouts' || auth()->user()->can('payouts.view')));
 @endphp
 <div class="hello"><h1>مرحباً {{ auth()->user()->name }}</h1><p class="date">{{ ar_date(date('Y-m-d'), true) }}</p></div>
 @if ($setup)

@@ -5,6 +5,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ListController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ReportController;
@@ -75,6 +76,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/students/export', [StudentController::class, 'export'])->middleware(['can:students.view', 'can:students.export'])->name('students.export');
     Route::get('/students', [StudentController::class, 'index'])->middleware('can:students.view')->name('students');
     Route::get('/students/{student}', [StudentController::class, 'show'])->middleware('can:students.view')->name('students.show');
+
+    // الرسائل
+    Route::get('/messages', [MessageController::class, 'index'])->middleware(['can:students.view', 'can:messages.send'])->name('messages');
+    Route::put('/messages/dial', [MessageController::class, 'dial'])->middleware('can:settings.manage')->name('messages.dial');
 
     // المال
     Route::get('/payments', [PaymentController::class, 'index'])->middleware('can:payments.view')->name('payments');

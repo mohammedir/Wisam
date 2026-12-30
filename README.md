@@ -136,10 +136,11 @@ php artisan db:seed --force
 php artisan migrate --force && php artisan optimize
 ```
 
-إذا عدّلت `app.css` أو `app.js`، فغيّر `v=7` في `layout.blade.php` و`sw.js` و`offline.html`، وغيّر اسم `CACHE` في `sw.js` و`app.js`، ورقم `sw.js?v=` في `app.js`.
+إذا عدّلت `app.css` أو `app.js`، فغيّر `v=8` في `layout.blade.php` و`sw.js` و`offline.html` و`messages/index.blade.php`، وغيّر اسم `CACHE` في `sw.js` و`app.js`، ورقم `sw.js?v=` في `app.js`.
 
 ## مكان الكود
 
 - `app/Services/Scheduler.php`: كشف التعارض واقتراح البدائل
 - `app/Services/Finance.php`: كل الحسابات المالية
+- `app/Services/Messaging.php` و`public/messages.js`: رسائل واتساب والشريحة
 - `config/center.php`: العملات والصلاحيات وأنواع الحصص والتصنيفات

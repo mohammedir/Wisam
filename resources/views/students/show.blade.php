@@ -3,7 +3,7 @@
 @section('content')
 @php $money = auth()->user()->can('payments.view'); @endphp
 <div class="head"><div><h1>{{ $student->name }}</h1>@if ($student->phone)<p class="phone"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $student->phone) }}" dir="ltr">{{ $student->phone }}</a></p>@endif</div>
-    @can('students.manage')<div class="row"><a class="btn" href="{{ route('students.edit', $student) }}">تعديل</a><form method="post" action="{{ route('students.archive', $student) }}" data-confirm="{{ $student->active ? 'أرشفة الطالب وإنهاء تسجيله في كل الدورات اليوم؟' : 'إعادة الطالب نشطاً؟' }}">@csrf<button class="btn">{{ $student->active ? 'أرشفة' : 'استعادة' }}</button></form></div>@endcan</div>
+    <div class="row">@can('messages.send')<a class="btn" href="{{ route('messages', ['student' => $student->id]) }}">{!! icon('messages') !!}إرسال رسالة</a>@endcan @can('students.manage')<a class="btn" href="{{ route('students.edit', $student) }}">تعديل</a><form method="post" action="{{ route('students.archive', $student) }}" data-confirm="{{ $student->active ? 'أرشفة الطالب وإنهاء تسجيله في كل الدورات اليوم؟' : 'إعادة الطالب نشطاً؟' }}">@csrf<button class="btn">{{ $student->active ? 'أرشفة' : 'استعادة' }}</button></form>@endcan</div></div>
 @php
     $facts = array_filter([
         'الجنس' => config('center.genders')[$student->gender] ?? null,

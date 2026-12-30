@@ -110,6 +110,7 @@ if (! function_exists('money')) {
             'search' => 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21',
             'download' => 'M12 4v11M7 11l5 5 5-5M4 20h16',
             'lists' => 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',
+            'messages' => 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',
             'more' => 'M4 7h16M4 12h16M4 17h16',
         ];
 

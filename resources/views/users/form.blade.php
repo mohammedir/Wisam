@@ -4,8 +4,8 @@
 @php
     $has = old('permissions', $errors->any() ? [] : ($user?->permissions ?? []));
     $presets = [
-        'محاسب' => ['courses.view', 'students.view', 'payments.view', 'payments.manage', 'payouts.view', 'payouts.manage', 'expenses.manage', 'reports.view', 'reports.export'],
-        'استقبال' => ['schedule.view', 'schedule.manage', 'attendance.manage', 'courses.view', 'students.view', 'students.manage', 'payments.view', 'payments.manage'],
+        'محاسب' => ['courses.view', 'students.view', 'payments.view', 'payments.manage', 'payouts.view', 'payouts.manage', 'expenses.manage', 'reports.view', 'reports.export', 'messages.send'],
+        'استقبال' => ['schedule.view', 'schedule.manage', 'attendance.manage', 'courses.view', 'students.view', 'students.manage', 'payments.view', 'payments.manage', 'messages.send'],
         'مدرس' => ['schedule.view', 'attendance.manage'],
     ];
 @endphp

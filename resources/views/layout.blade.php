@@ -2,11 +2,11 @@
     $center = \App\Models\Setting::get('center_name', config('app.name'));
     $menu = [
         '' => [['dashboard', 'الرئيسية', null, 'home']],
-        'العمل اليومي' => [['schedule', 'جدول الحصص', 'schedule.view', 'schedule'], ['students', 'الطلاب', 'students.view', 'students'], ['payments', 'رسوم الطلاب', 'payments.view', 'payments']],
+        'العمل اليومي' => [['schedule', 'جدول الحصص', 'schedule.view', 'schedule'], ['students', 'الطلاب', 'students.view', 'students'], ['payments', 'رسوم الطلاب', 'payments.view', 'payments'], ['messages', 'رسائل الطلاب', 'messages.send', 'messages']],
         'الحسابات' => [['payouts', 'رواتب المدرسين', 'payouts.view', 'payouts'], ['expenses', 'المصروفات', 'expenses.manage', 'expenses'], ['reports', 'الأرباح والتقارير', 'reports.view', 'reports'], ['reports.center', 'تصدير التقارير', 'reports.export', 'download']],
         'تجهيز المركز' => [['courses', 'الدورات', 'courses.view', 'courses'], ['teachers', 'المدرسون', 'teachers.manage', 'teachers'], ['rooms', 'القاعات', 'rooms.manage', 'rooms'], ['users', 'المستخدمون', 'users.manage', 'users'], ['lists', 'قوائم النظام', 'settings.manage', 'lists'], ['settings', 'الإعدادات', 'settings.manage', 'settings']],
     ];
-    $menu = auth()->user() ? array_filter(array_map(fn ($items) => array_filter($items, fn ($i) => ! $i[2] || auth()->user()->can($i[2])), $menu)) : [];
+    $menu = auth()->user() ? array_filter(array_map(fn ($items) => array_filter($items, fn ($i) => (! $i[2] || auth()->user()->can($i[2])) && ($i[0] !== 'messages' || auth()->user()->can('students.view'))), $menu)) : [];
     $here = fn ($route) => $route === 'reports' ? request()->routeIs('reports') : request()->routeIs($route) || request()->routeIs($route.'.*') || ($route === 'schedule' && request()->routeIs('sessions.*'));
     $quick = array_slice(array_merge($menu[''] ?? [], $menu['العمل اليومي'] ?? [], $menu['الحسابات'] ?? []), 0, 4);
 @endphp
@@ -21,7 +21,7 @@
     <link rel="icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=8">
 </head>
 <body>
 @auth
@@ -63,7 +63,8 @@
     @yield('content')
 </main>
 <dialog id="ask"><p></p><div class="row"><button type="button" class="btn main" value="yes">نعم، متابعة</button><button type="button" class="btn" value="no">لا، رجوع</button></div></dialog>
-<script src="{{ asset('sync.js') }}?v=7"></script>
-<script src="{{ asset('app.js') }}?v=7"></script>
+<script src="{{ asset('sync.js') }}?v=8"></script>
+<script src="{{ asset('app.js') }}?v=8"></script>
+@yield('scripts')
 </body>
 </html>
