@@ -11,6 +11,7 @@ Artisan::command('center:admin {email} {--name=المدير}', function () {
 
         return 1;
     }
-    User::updateOrCreate(['email' => $this->argument('email')], ['name' => $this->option('name'), 'password' => $password, 'is_admin' => true, 'active' => true]);
+    $user = User::updateOrCreate(['email' => $this->argument('email')], ['name' => $this->option('name'), 'password' => $password, 'is_admin' => true, 'active' => true]);
+    $user->changePassword($password); // يُخرج الأجهزة المفتوحة على هذا الحساب
     $this->info('حساب المدير جاهز. سجّل الدخول من المتصفح.');
 })->purpose('إنشاء حساب المدير');

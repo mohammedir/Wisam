@@ -75,6 +75,14 @@ if (! function_exists('money')) {
         return $times;
     }
 
+    /** عدد الأيام بصيغة عربية سليمة: يوم واحد، يومان، 5 أيام، 12 يوماً */
+    function days_text(int $n): string
+    {
+        return match (true) {
+            $n === 1 => 'يوم واحد', $n === 2 => 'يومين', $n % 100 >= 3 && $n % 100 <= 10 => $n.' أيام', default => $n.' يوماً',
+        };
+    }
+
     function age(?string $birth): ?int
     {
         return $birth ? (int) date_diff(date_create($birth), date_create('today'))->y : null;
@@ -101,6 +109,7 @@ if (! function_exists('money')) {
             'add' => 'M12 5v14M5 12h14',
             'search' => 'M10.5 17a6.5 6.5 0 100-13 6.5 6.5 0 000 13zM15.5 15.5L21 21',
             'download' => 'M12 4v11M7 11l5 5 5-5M4 20h16',
+            'lists' => 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',
             'more' => 'M4 7h16M4 12h16M4 17h16',
         ];
 

@@ -2,7 +2,7 @@
 @section('title', 'الإعدادات')
 @section('content')
 @php $s = fn ($k, $d = '') => \App\Models\Setting::get($k, $d); @endphp
-<h1>إعدادات المركز</h1>
+<div class="head"><h1>إعدادات المركز</h1><a class="btn" href="{{ route('lists') }}">قوائم النظام</a></div>
 <form method="post" action="{{ route('settings.update') }}" class="card">@csrf @method('PUT')<div class="fields">
     @include('partials.field', ['field' => 'center_name', 'label' => 'اسم المركز', 'value' => $s('center_name', config('app.name')), 'attrs' => 'required'])
     @include('partials.field', ['field' => 'phone', 'label' => 'الهاتف (يظهر في الإيصال)', 'value' => $s('phone'), 'attrs' => 'dir="ltr"'])

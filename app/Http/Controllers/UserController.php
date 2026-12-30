@@ -39,7 +39,15 @@ class UserController extends Controller
         if ($user->id === $request->user()->id && (! $data['is_admin'] || ! $data['active'])) {
             throw ValidationException::withMessages(['is_admin' => 'لا يمكنك إيقاف حسابك أو إزالة صفة المدير عنه.']);
         }
+        $password = $data['password'] ?? null;
+        unset($data['password']);
         $user->update($data);
+        if ($password) {
+            $user->changePassword($password);
+            if ($user->id === $request->user()->id) {
+                $request->session()->put('device', $user->deviceKey());
+            }
+        }
 
         return redirect()->route('users')->with('ok', 'حُفظ المستخدم.');
     }

@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Teacher;
+use App\Services\Finance;
+use App\Services\Lists;
+use App\Services\Operations;
 use App\Services\Scheduler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ScheduleController extends Controller
 {
@@ -61,7 +64,7 @@ class ScheduleController extends Controller
 
     public function update(Request $request, ClassSession $session)
     {
-        return $this->reserve($request, $this->validated($request), [$request->input('date')], $session);
+        return $this->reserve($request, $this->validated($request, $session->type), [$request->input('date')], $session);
     }
 
     /** الفحص والحفظ داخل معاملة واحدة مع قفل القاعة، حتى لا يحجز موظفان الوقت نفسه معاً. */
@@ -103,16 +106,18 @@ class ScheduleController extends Controller
         return redirect()->route('schedule', ['date' => $dates[0]])->with('ok', $session ? 'حُفظ التعديل.' : "حُجزت $saved حصة.".($skipped ? " وتُخطي $skipped موعد متعارض." : ''));
     }
 
-    public function show(Request $request, ClassSession $session)
+    public function show(Request $request, ClassSession $session, Finance $finance)
     {
         $this->own($request, $session);
         $present = $session->attendances()->get()->mapWithKeys(fn ($a) => [$a->student_id => $a->present])->all();
         $students = $session->roster();
 
-        return view('schedule.show', compact('session', 'students', 'present'));
+        $rows = $finance->balances(null, $session->course_id)->keyBy('student_id');
+
+        return view('schedule.show', compact('session', 'students', 'present', 'rows'));
     }
 
-    public function attendance(Request $request, ClassSession $session)
+    public function attendance(Request $request, ClassSession $session, Operations $operations)
     {
         $this->own($request, $session);
         $request->validate(['present' => 'nullable|array', 'present.*' => 'integer']);
@@ -120,20 +125,7 @@ class ScheduleController extends Controller
         if ($session->date > date('Y-m-d')) {
             return back()->withErrors(['present' => 'لا يمكن تسجيل حضور حصة لم يحن يومها.']);
         }
-        $here = array_map('intval', $request->input('present', []));
-        DB::transaction(function () use ($session, $here) {
-            foreach ($session->roster() as $student) {
-                Attendance::updateOrCreate(
-                    ['class_session_id' => $session->id, 'student_id' => $student->id],
-                    ['course_id' => $session->course_id, 'present' => in_array($student->id, $here, true)]
-                );
-            }
-            if ($session->status !== 'done') {
-                // يُثبَّت أجر الحصة وقت إقامتها
-                $course = $session->course;
-                $session->update(['status' => 'done', 'teacher_fee' => $course->teacher_pay === 'session' ? $course->teacher_pay_value : 0]);
-            }
-        });
+        $operations->attendance($session, array_map('intval', $request->input('present', [])));
 
         return redirect()->route('schedule', ['date' => $session->date])->with('ok', 'تم حفظ الحضور.');
     }
@@ -165,11 +157,11 @@ class ScheduleController extends Controller
         return redirect()->route('schedule', ['date' => $date])->with('ok', 'حُذفت الحصة.');
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?string $type = null): array
     {
         return $request->validate([
             'course_id' => 'required|exists:courses,id', 'room_id' => 'required|exists:rooms,id', 'teacher_id' => 'nullable|exists:teachers,id',
-            'type' => 'required|in:'.implode(',', array_keys(config('center.types'))), 'date' => 'required|date_format:Y-m-d',
+            'type' => ['required', Rule::in([...Lists::keys('types'), ...($type ? [$type] : [])])], 'date' => 'required|date_format:Y-m-d',
             'starts_at' => 'required|date_format:H:i', 'ends_at' => 'required|date_format:H:i|after:starts_at', 'note' => 'nullable|string|max:200',
         ]);
     }

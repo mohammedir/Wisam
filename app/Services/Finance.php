@@ -14,6 +14,8 @@ use App\Models\Teacher;
 /** كل حسابات الرسوم ومستحقات المدرسين والأرباح في مكان واحد. */
 class Finance
 {
+    public function __construct(private Installments $installments = new Installments) {}
+
     /**
      * المستحق والمدفوع والمتبقي لكل تسجيل.
      * تُحسب المستحقات مباشرة من الحضور والتواريخ، فلا حاجة لإصدار فواتير يدوياً.
@@ -23,20 +25,55 @@ class Finance
         $scope = fn ($q) => $q->when($student, fn ($q) => $q->where('student_id', $student))->when($course, fn ($q) => $q->where('course_id', $course));
         $key = fn ($r) => $r->course_id.'-'.$r->student_id;
 
+        $courses = Course::whereIn('billing', ['session', 'package'])->when($course, fn ($q) => $q->where('id', $course))->get()->keyBy('id');
         $all = $scope(Attendance::query())->selectRaw('course_id, student_id, COUNT(*) as total, SUM(CASE WHEN present = 1 THEN 1 ELSE 0 END) as attended')
             ->groupBy('course_id', 'student_id')->get()->keyBy($key);
-        $paid = $scope(Payment::valid())->selectRaw('course_id, student_id, SUM(amount) as total')->groupBy('course_id', 'student_id')->get()->keyBy($key);
+        $paid = $scope(Payment::valid())->get()->groupBy($key);
+        // تواريخ الحصص المحتسبة، لازمة لمواعيد الاستحقاق بالحصة أو بالباقة
+        $days = $courses->isEmpty() ? collect() : ClassSession::where('status', 'done')->whereIn('course_id', $courses->pluck('id')->all())->get()->pluck('date', 'id');
+        $dates = [];
+        foreach ($courses->isEmpty() ? [] : $scope(Attendance::whereIn('course_id', $courses->pluck('id')->all()))->get() as $a) {
+            if ($a->present || $courses->get($a->course_id)->charge_absent) {
+                $dates[$key($a)][] = $days->get($a->class_session_id) ?? date('Y-m-d');
+            }
+        }
 
-        return $scope(Enrollment::with(['course', 'student']))->get()->map(function ($e) use ($all, $paid, $key) {
+        return $scope(Enrollment::with(['course', 'student']))->get()->map(function ($e) use ($all, $paid, $dates, $key) {
             $row = $all->get($key($e));
+            $mine = $paid->get($key($e)) ?? collect();
             $e->sessions_total = (int) ($row->total ?? 0);
             $e->sessions_attended = (int) ($row->attended ?? 0);
             $e->due = $this->due($e, $e->course->charge_absent ? $e->sessions_total : $e->sessions_attended);
-            $e->paid = round((float) ($paid->get($key($e))->total ?? 0), 3);
+            $e->paid = round((float) $mine->sum('amount'), 3);
             $e->balance = round($e->due - $e->paid, 3);
+
+            $on = $dates[$key($e)] ?? [];
+            sort($on);
+            $plan = $this->installments->settle($this->installments->charges($e, $on, $e->course->billing === 'monthly' ? $this->charged($e) : 0), max(0, -$e->adjustment), $mine);
+            $e->open = $plan['open'];
+            $e->payment_dates = $plan['late'];
+            $e->next_due = $plan['open'][0][0] ?? null;
+            $e->late_days = $e->next_due ? max(0, $this->installments->days($e->next_due, date('Y-m-d'))) : 0;
 
             return $e;
         });
+    }
+
+    /** أشهر الاشتراك المحتسبة حتى اليوم أو حتى خروج الطالب أو انتهاء الدورة. */
+    private function charged(Enrollment $e): int
+    {
+        return $this->months($e->joined_on, min(array_filter([date('Y-m-d'), $e->left_on, $e->course->ends_on])));
+    }
+
+    /** موعد كل دفعة وأيام تأخرها: رقم الدفعة ثم [due, days]. */
+    public function paymentDates(?int $student = null, ?int $course = null): array
+    {
+        $all = [];
+        foreach ($this->balances($student, $course) as $e) {
+            $all += $e->payment_dates;
+        }
+
+        return $all;
     }
 
     public function due(Enrollment $e, int $units): float
@@ -44,7 +81,7 @@ class Finance
         $course = $e->course;
         $total = match ($course->billing) {
             'session' => $units * $e->price,
-            'monthly' => $this->months($e->joined_on, min(array_filter([date('Y-m-d'), $e->left_on, $course->ends_on]))) * $e->price,
+            'monthly' => $this->charged($e) * $e->price,
             'package' => max(1, (int) ceil($units / max(1, (int) $course->package_size))) * $e->price,
             default => $e->price,
         };

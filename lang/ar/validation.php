@@ -17,7 +17,7 @@ return [
         'billing' => 'نظام الرسوم', 'price' => 'السعر', 'package_size' => 'عدد حصص الباقة', 'teacher_pay' => 'نظام أجر المدرس', 'teacher_pay_value' => 'أجر المدرس أو نسبته',
         'starts_on' => 'تاريخ البداية', 'ends_on' => 'تاريخ النهاية', 'joined_on' => 'تاريخ التسجيل', 'left_on' => 'تاريخ الخروج', 'adjustment' => 'التعديل',
         'amount' => 'المبلغ', 'method' => 'طريقة الدفع', 'paid_on' => 'تاريخ الدفع', 'spent_on' => 'التاريخ', 'title' => 'البيان', 'category' => 'التصنيف', 'month' => 'الشهر',
-        'monthly_salary' => 'الراتب الشهري', 'phone' => 'رقم التواصل', 'birth_date' => 'تاريخ الميلاد', 'address' => 'مكان السكن', 'guardian_job' => 'مهنة ولي الأمر', 'grade' => 'الصف', 'guardian' => 'ولي الأمر', 'notes' => 'الملاحظات', 'note' => 'الملاحظة',
+        'monthly_salary' => 'الراتب الشهري', 'phone' => 'رقم التواصل', 'birth_date' => 'تاريخ الميلاد', 'address' => 'مكان السكن', 'gender' => 'الجنس', 'guardian_phone' => 'رقم ولي الأمر', 'payer_account' => 'اسم الحساب', 'due_on' => 'موعد أول دفعة', 'guardian_job' => 'مهنة ولي الأمر', 'grade' => 'الصف', 'guardian' => 'ولي الأمر', 'notes' => 'الملاحظات', 'note' => 'الملاحظة',
         'center_name' => 'اسم المركز', 'currency' => 'العملة', 'opens_at' => 'بداية الدوام', 'closes_at' => 'نهاية الدوام', 'permissions' => 'الصلاحيات',
     ],
 ];

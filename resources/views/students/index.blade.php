@@ -4,7 +4,7 @@
 @php
     $v = fn ($k) => $f[$k] ?? '';
     $advanced = array_diff_key($f, ['q' => 1]);
-    $groups = ['الأساسية' => ['name', 'phone', 'birth_date', 'age', 'address'], 'ولي الأمر والدراسة' => ['guardian', 'guardian_job', 'grade', 'courses', 'attendance'], 'الرسوم' => ['due', 'paid', 'balance'], 'أخرى' => ['created_at', 'active', 'notes']];
+    $groups = ['الأساسية' => ['name', 'phone', 'gender', 'birth_date', 'age', 'address'], 'ولي الأمر والدراسة' => ['guardian', 'guardian_phone', 'guardian_job', 'grade', 'courses', 'attendance'], 'الرسوم' => ['due', 'paid', 'balance', 'late_days'], 'أخرى' => ['created_at', 'active', 'notes']];
     $usual = ['name', 'phone', 'birth_date', 'address', 'guardian', 'courses'];
 @endphp
 <div class="head"><h1>الطلاب</h1><div class="row">@can('students.export')<button type="button" class="btn" data-open="export">{!! icon('download') !!}تصدير إلى Excel</button>@endcan @can('students.manage')<a class="btn main" href="{{ route('students.create') }}">{!! icon('add') !!}طالب جديد</a>@endcan</div></div>
@@ -21,6 +21,7 @@
         <h3>بيانات أخرى</h3>
         <div class="fields">
             <label><span>الدورة</span><select name="course"><option value="">كل الدورات</option>@foreach ($courses as $c)<option value="{{ $c->id }}" @selected($v('course') === $c->id)>{{ $c->name }}</option>@endforeach</select></label>
+            <label><span>الجنس</span><select name="gender"><option value="">الكل</option>@foreach (config('center.genders') as $k => $name)<option value="{{ $k }}" @selected($v('gender') === $k)>{{ $name }}</option>@endforeach</select></label>
             <label><span>مكان السكن</span><input name="address" value="{{ $v('address') }}"></label>
             <label><span>مهنة ولي الأمر</span><input name="job" value="{{ $v('job') }}"></label>
             <label><span>الصف</span><input name="grade" value="{{ $v('grade') }}"></label>

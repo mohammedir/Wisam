@@ -82,18 +82,19 @@ class Reports
 
     private function payments($from, $to, $s): array
     {
+        $dates = $this->finance->paymentDates();
         $rows = Payment::valid()->with(['student', 'course', 'user'])->whereBetween('paid_on', [$from, $to])->orderBy('paid_on')->orderBy('id')->get();
 
-        return [['columns' => [['رقم الإيصال', 'int'], ['التاريخ', 'date'], ['الطالب', 'text'], ['الدورة', 'text'], ['المبلغ'.$s, 'money', true], ['الطريقة', 'text'], ['المستلم', 'text'], ['ملاحظة', 'text']],
-            'rows' => $rows->map(fn ($p) => [$p->id, $p->paid_on, $p->student->name, $p->course->name, $p->amount, config('center.methods')[$p->method], $p->user?->name, $p->note])->values()->all()]];
+        return [['columns' => [['رقم الإيصال', 'int'], ['التاريخ', 'date'], ['الطالب', 'text'], ['الدورة', 'text'], ['المبلغ'.$s, 'money', true], ['الطريقة', 'text'], ['محوَّل من حساب', 'text'], ['موعد الاستحقاق', 'date'], ['أيام التأخير', 'int'], ['المستلم', 'text'], ['ملاحظة', 'text']],
+            'rows' => $rows->map(fn ($p) => [$p->id, $p->paid_on, $p->student->name, $p->course->name, $p->amount, Lists::name('methods', $p->method), $p->payer_account, $dates[$p->id]['due'] ?? null, $dates[$p->id]['days'] ?? null, $p->user?->name, $p->note])->values()->all()]];
     }
 
     private function dues($from, $to, $s): array
     {
         $rows = $this->finance->balances()->filter(fn ($e) => $e->balance > 0)->sortByDesc('balance');
 
-        return [['columns' => [['الطالب', 'text'], ['رقم التواصل', 'text'], ['الدورة', 'text'], ['المستحق'.$s, 'money', true], ['المدفوع'.$s, 'money', true], ['المتبقي'.$s, 'money', true]],
-            'rows' => $rows->map(fn ($e) => [$e->student->name, $e->student->phone, $e->course->name, $e->due, $e->paid, $e->balance])->values()->all()]];
+        return [['columns' => [['الطالب', 'text'], ['رقم التواصل', 'text'], ['الدورة', 'text'], ['المستحق'.$s, 'money', true], ['المدفوع'.$s, 'money', true], ['المتبقي'.$s, 'money', true], ['موعد الاستحقاق', 'date'], ['أيام التأخير', 'int']],
+            'rows' => $rows->map(fn ($e) => [$e->student->name, $e->student->phone, $e->course->name, $e->due, $e->paid, $e->balance, $e->next_due, $e->late_days])->values()->all()]];
     }
 
     private function payouts($from, $to, $s): array
@@ -101,7 +102,7 @@ class Reports
         $rows = Payout::valid()->with(['teacher', 'course'])->whereBetween('paid_on', [$from, $to])->orderBy('paid_on')->orderBy('id')->get();
 
         return [['columns' => [['التاريخ', 'date'], ['المدرس', 'text'], ['عن', 'text'], ['المبلغ'.$s, 'money', true], ['الطريقة', 'text'], ['ملاحظة', 'text']],
-            'rows' => $rows->map(fn ($p) => [$p->paid_on, $p->teacher->name, $p->course ? $p->course->name : 'راتب '.month_name($p->month), $p->amount, config('center.methods')[$p->method], $p->note])->values()->all()]];
+            'rows' => $rows->map(fn ($p) => [$p->paid_on, $p->teacher->name, $p->course ? $p->course->name : 'راتب '.month_name($p->month), $p->amount, Lists::name('methods', $p->method), $p->note])->values()->all()]];
     }
 
     private function balances($from, $to, $s): array

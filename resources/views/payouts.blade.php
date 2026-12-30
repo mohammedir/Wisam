@@ -16,6 +16,6 @@
 @endforeach</tbody></table>@endif
 <h2>المصروف في {{ month_name($month) }}: {{ money($payouts->whereNull('voided_at')->sum('amount')) }}</h2>
 @if ($payouts->isNotEmpty())<table class="stack"><thead><tr><th>التاريخ</th><th>المدرس</th><th>عن</th><th>المبلغ</th><th>الطريقة</th><th></th></tr></thead><tbody>
-@foreach ($payouts as $p)<tr class="{{ $p->voided_at ? 'void' : '' }}"><td>{{ ar_date($p->paid_on) }}</td><td>{{ $p->teacher->name }}</td><td>{{ $p->course ? $p->course->name : 'راتب '.month_name($p->month) }}</td><td>{{ money($p->amount) }}</td><td>{{ config('center.methods')[$p->method] }}</td>
+@foreach ($payouts as $p)<tr class="{{ $p->voided_at ? 'void' : '' }}"><td>{{ ar_date($p->paid_on) }}</td><td>{{ $p->teacher->name }}</td><td>{{ $p->course ? $p->course->name : 'راتب '.month_name($p->month) }}</td><td>{{ money($p->amount) }}</td><td>{{ \App\Services\Lists::name('methods', $p->method) }}</td>
     <td>@if ($p->voided_at)<em>ملغى</em>@else @can('payouts.manage')<form method="post" action="{{ route('payouts.void', $p) }}" data-confirm="إلغاء هذا الصرف؟">@csrf<button class="btn small danger">إلغاء</button></form>@endcan @endif</td></tr>@endforeach</tbody></table>@endif
 @endsection

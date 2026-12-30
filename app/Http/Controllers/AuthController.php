@@ -16,7 +16,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
         if (! Auth::attempt([...$data, 'active' => true], $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'البريد أو كلمة المرور غير صحيحة.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'البريد أو كلمة المرور غير صحيحة.'])->onlyInput('email', 'remember');
         }
         $request->session()->regenerate();
 
@@ -25,7 +25,8 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        // خروج من هذا الجهاز فقط، وتبقى بقية الأجهزة مفتوحة
+        Auth::logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -40,8 +41,11 @@ class AuthController extends Controller
     public function updatePassword(Request $request)
     {
         $data = $request->validate(['current_password' => 'required|current_password', 'password' => 'required|string|min:8|confirmed']);
-        $request->user()->update(['password' => $data['password']]);
+        $keep = $request->cookies->has(Auth::getRecallerName());
+        $request->user()->changePassword($data['password']);
+        Auth::login($request->user(), $keep);
+        $request->session()->put('device', $request->user()->deviceKey());
 
-        return redirect('/')->with('ok', 'تغيّرت كلمة المرور.');
+        return redirect('/')->with('ok', 'تغيّرت كلمة المرور، وخرجت بقية الأجهزة من هذا الحساب.');
     }
 }

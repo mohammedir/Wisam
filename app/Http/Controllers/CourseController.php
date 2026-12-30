@@ -40,6 +40,7 @@ class CourseController extends Controller
             'course' => $course, 'rows' => $rows,
             'students' => Student::where('active', true)->orderBy('name')->get()->filter(fn ($s) => ! in_array($s->id, $in))->values(),
             'sessions' => ClassSession::with(['course', 'room', 'teacher'])->visibleTo($user)->where('course_id', $course->id)->orderByDesc('date')->limit(40)->get(),
+            'now' => ClassSession::with(['course', 'room', 'teacher'])->visibleTo($user)->where('course_id', $course->id)->where('date', date('Y-m-d'))->where('status', '!=', 'cancelled')->orderBy('starts_at')->get(),
             'teachers' => $user->can('payouts.view') ? $finance->teacherBalances()->filter(fn ($r) => $r->course_id === $course->id)->values() : collect(),
         ]);
     }

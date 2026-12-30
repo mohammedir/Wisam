@@ -35,7 +35,7 @@
     <h2>أي حصة؟</h2>
     <div class="fields">
         @include('partials.field', ['field' => 'course_id', 'label' => 'الدورة', 'kind' => 'select', 'options' => ['' => 'اختر الدورة'] + $courseList, 'value' => $val('course_id'), 'attrs' => 'required data-search="اكتب اسم الدورة"'])
-        @include('partials.field', ['field' => 'type', 'label' => 'نوع الحصة', 'kind' => 'select', 'options' => config('center.types'), 'value' => $val('type', 'normal')])
+        @include('partials.field', ['field' => 'type', 'label' => 'نوع الحصة', 'kind' => 'select', 'options' => \App\Services\Lists::options('types') + ($session ? [$session->type => \App\Services\Lists::name('types', $session->type)] : []), 'value' => $val('type', 'normal')])
     </div>
     <h2>أين ومتى؟</h2>
     <div class="fields">

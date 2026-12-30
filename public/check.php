@@ -66,7 +66,7 @@ if ($pdo) {
     $q = $pdo->prepare('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = ?');
     $q->execute(array($db));
     $have = $q->fetchAll(PDO::FETCH_COLUMN);
-    $want = array('settings', 'rooms', 'teachers', 'users', 'courses', 'students', 'enrollments', 'class_sessions', 'attendances', 'payments', 'payouts', 'expenses', 'sessions', 'cache');
+    $want = array('settings', 'rooms', 'teachers', 'users', 'courses', 'students', 'enrollments', 'class_sessions', 'attendances', 'payments', 'payouts', 'expenses', 'sync_operations', 'list_items', 'sessions', 'cache');
     $miss = array_values(array_diff($want, $have));
     $add(! $miss, 'جداول قاعدة البيانات «'.htmlspecialchars($db).'»', $have ? 'بعض الجداول ناقصة. نفّذ:' : 'القاعدة غير موجودة أو فارغة. من phpMyAdmin اختر Import ثم الملف database/wisam_db.sql، وتأكد من هذا السطر في .env:', $have ? 'php artisan migrate' : 'DB_DATABASE=wisam_db');
     if (! $miss) {
@@ -135,7 +135,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص النظام</title><link rel="stylesheet" href="app.css?v=4">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص النظام</title><link rel="stylesheet" href="app.css?v=6">
 <style>main{max-width:820px}li{padding:12px 0;border-bottom:1px solid var(--line)}ol{list-style:none;padding:0}pre{direction:ltr;text-align:left;background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}</style></head><body><main>
 <h1><?php echo $bad ? 'يوجد '.$bad.' أمر يحتاج إلى إصلاح' : 'كل شيء جاهز'; ?></h1>
 <p><?php echo $bad ? 'أصلحها بالترتيب من الأعلى، ثم حدّث الصفحة.' : 'يمكنك فتح النظام الآن.'; ?></p>

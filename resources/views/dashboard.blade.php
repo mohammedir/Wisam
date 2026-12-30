@@ -41,6 +41,6 @@
 @if ($debts !== null && $debts->isNotEmpty())
     <h2>طلاب عليهم رسوم</h2>
     <table class="stack"><thead><tr><th>الطالب</th><th>الدورة</th><th>المتبقي</th><th></th></tr></thead><tbody>
-    @foreach ($debts->take(6) as $e)<tr><td><b>{{ $e->student->name }}</b></td><td>{{ $e->course->name }}</td><td class="bad">{{ money($e->balance) }}</td><td>@can('payments.manage')@include('partials.pay')@endcan</td></tr>@endforeach</tbody></table>
+    @foreach ($debts->take(6) as $e)<tr><td><b>{{ $e->student->name }}</b></td><td>{{ $e->course->name }}</td><td class="bad">{{ money($e->balance) }} @include('partials.late')</td><td>@can('payments.manage')@include('partials.pay')@endcan</td></tr>@endforeach</tbody></table>
 @endif
 @endsection

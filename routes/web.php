@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ListController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ReportController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +27,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/password', [AuthController::class, 'updatePassword']);
 
     Route::view('/help', 'help')->name('help');
+
+    // العمل بلا إنترنت
+    Route::get('/sync/hello', [SyncController::class, 'hello'])->name('sync.hello');
+    Route::get('/sync/data', [SyncController::class, 'data'])->name('sync.data');
+    Route::post('/sync', [SyncController::class, 'push'])->name('sync');
 
     // الجدول والحضور
     Route::get('/schedule', [ScheduleController::class, 'index'])->middleware('can:schedule.view')->name('schedule');
@@ -97,6 +104,12 @@ Route::middleware('auth')->group(function () {
     // الإدارة
     Route::get('/settings', [SettingController::class, 'edit'])->middleware('can:settings.manage')->name('settings');
     Route::put('/settings', [SettingController::class, 'update'])->middleware('can:settings.manage')->name('settings.update');
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::get('/lists', [ListController::class, 'index'])->name('lists');
+        Route::post('/lists/{list}', [ListController::class, 'store'])->name('lists.store');
+        Route::put('/lists/items/{item}', [ListController::class, 'update'])->name('lists.update');
+        Route::delete('/lists/items/{item}', [ListController::class, 'destroy'])->name('lists.destroy');
+    });
     Route::middleware('can:users.manage')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');

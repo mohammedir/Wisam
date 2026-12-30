@@ -16,9 +16,9 @@ class StudentController extends Controller
 {
     /** البيانات التي يمكن تصديرها: العنوان والنوع. المبالغ تحتاج صلاحية عرض المدفوعات. */
     private const COLUMNS = [
-        'name' => ['اسم الطالب', 'text'], 'phone' => ['رقم التواصل', 'text'], 'birth_date' => ['تاريخ الميلاد', 'date'], 'age' => ['العمر', 'int'], 'address' => ['مكان السكن', 'text'],
-        'guardian' => ['ولي الأمر', 'text'], 'guardian_job' => ['مهنة ولي الأمر', 'text'], 'grade' => ['الصف', 'text'], 'courses' => ['الدورات', 'text'], 'created_at' => ['تاريخ التسجيل', 'date'],
-        'attendance' => ['الحضور', 'text'], 'due' => ['المستحق', 'money', true], 'paid' => ['المدفوع', 'money', true], 'balance' => ['المتبقي', 'money', true], 'active' => ['الحالة', 'text'], 'notes' => ['ملاحظات', 'text'],
+        'name' => ['اسم الطالب', 'text'], 'phone' => ['رقم التواصل', 'text'], 'birth_date' => ['تاريخ الميلاد', 'date'], 'age' => ['العمر', 'int'], 'gender' => ['الجنس', 'text'], 'address' => ['مكان السكن', 'text'],
+        'guardian' => ['ولي الأمر', 'text'], 'guardian_phone' => ['رقم ولي الأمر', 'text'], 'guardian_job' => ['مهنة ولي الأمر', 'text'], 'grade' => ['الصف', 'text'], 'courses' => ['الدورات', 'text'], 'created_at' => ['تاريخ التسجيل', 'date'],
+        'attendance' => ['الحضور', 'text'], 'due' => ['المستحق', 'money', true], 'paid' => ['المدفوع', 'money', true], 'balance' => ['المتبقي', 'money', true], 'late_days' => ['أيام التأخير', 'int'], 'active' => ['الحالة', 'text'], 'notes' => ['ملاحظات', 'text'],
     ];
 
     public function index(Request $request, StudentFilter $filter)
@@ -49,13 +49,13 @@ class StudentController extends Controller
             $students = $filter->query($f)->get();
             $note = implode('، ', $filter->describe($f)) ?: 'كل الطلاب النشطين';
         }
-        $rows = array_intersect_key($columns, array_flip(['attendance', 'due', 'paid', 'balance'])) ? $finance->balances()->groupBy('student_id') : collect();
+        $rows = array_intersect_key($columns, array_flip(['attendance', 'due', 'paid', 'balance', 'late_days'])) ? $finance->balances()->groupBy('student_id') : collect();
         $sign = config('center.currencies')[Setting::get('currency', 'SAR')][1];
         $data = $students->map(function ($s) use ($columns, $rows) {
             $mine = $rows->get($s->id) ?? collect();
             $values = [
                 'age' => age($s->birth_date), 'courses' => $s->enrollments->filter(fn ($e) => ! $e->left_on)->map(fn ($e) => $e->course->name)->implode('، '), 'active' => $s->active ? 'نشط' : 'مؤرشف',
-                'attendance' => $mine->isEmpty() ? '' : $mine->sum('sessions_attended').' من '.$mine->sum('sessions_total'), 'due' => $mine->sum('due'), 'paid' => $mine->sum('paid'), 'balance' => $mine->sum('balance'),
+                'attendance' => $mine->isEmpty() ? '' : $mine->sum('sessions_attended').' من '.$mine->sum('sessions_total'), 'due' => $mine->sum('due'), 'paid' => $mine->sum('paid'), 'balance' => $mine->sum('balance'), 'late_days' => $mine->max('late_days') ?: null, 'gender' => config('center.genders')[$s->gender] ?? null,
                 'created_at' => $s->created_at ? substr((string) $s->created_at, 0, 10) : null,
             ];
 
@@ -71,7 +71,7 @@ class StudentController extends Controller
 
     private function columns(Request $request): array
     {
-        return $request->user()->can('payments.view') ? self::COLUMNS : array_diff_key(self::COLUMNS, array_flip(['due', 'paid', 'balance']));
+        return $request->user()->can('payments.view') ? self::COLUMNS : array_diff_key(self::COLUMNS, array_flip(['due', 'paid', 'balance', 'late_days']));
     }
 
     public function create()
@@ -90,7 +90,7 @@ class StudentController extends Controller
         $in = $rows->pluck('course_id')->all();
 
         return view('students.show', [
-            'student' => $student, 'rows' => $rows,
+            'student' => $student, 'rows' => $rows, 'dates' => $rows->reduce(fn ($all, $e) => $all + $e->payment_dates, []),
             'courses' => Course::where('active', true)->orderBy('name')->get()->filter(fn ($c) => ! in_array($c->id, $in))->values(),
             'payments' => Payment::with('course')->where('student_id', $student->id)->orderByDesc('paid_on')->orderByDesc('id')->get(),
         ]);
@@ -129,7 +129,7 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'student_id' => 'required|exists:students,id', 'course_id' => 'required|exists:courses,id',
-            'price' => 'nullable|numeric|min:0|max:99999999', 'joined_on' => 'required|date_format:Y-m-d',
+            'price' => 'nullable|numeric|min:0|max:99999999', 'joined_on' => 'required|date_format:Y-m-d', 'due_on' => 'nullable|date_format:Y-m-d',
         ]);
         if (Enrollment::where('student_id', $data['student_id'])->where('course_id', $data['course_id'])->exists()) {
             return back()->withErrors(['student_id' => 'الطالب مسجل في هذه الدورة من قبل.']);
@@ -144,7 +144,7 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'price' => 'required|numeric|min:0|max:99999999', 'adjustment' => 'nullable|numeric|between:-99999999,99999999', 'adjustment_note' => 'nullable|string|max:200',
-            'joined_on' => 'required|date_format:Y-m-d', 'left_on' => 'nullable|date_format:Y-m-d|after_or_equal:joined_on',
+            'joined_on' => 'required|date_format:Y-m-d', 'left_on' => 'nullable|date_format:Y-m-d|after_or_equal:joined_on', 'due_on' => 'nullable|date_format:Y-m-d',
         ]);
         $data['adjustment'] ??= 0;
         $enrollment->update($data);
@@ -168,7 +168,7 @@ class StudentController extends Controller
         return $request->validate([
             'name' => 'required|string|max:150', 'phone' => 'required|string|max:40', // الاسم ورقم التواصل فقط إجباريان
             'birth_date' => 'nullable|date_format:Y-m-d|before_or_equal:today', 'address' => 'nullable|string|max:200',
-            'guardian' => 'nullable|string|max:150', 'guardian_job' => 'nullable|string|max:200', 'grade' => 'nullable|string|max:80', 'notes' => 'nullable|string|max:2000',
+            'guardian' => 'nullable|string|max:150', 'guardian_job' => 'nullable|string|max:200', 'guardian_phone' => 'nullable|string|max:40', 'gender' => 'nullable|in:male,female', 'grade' => 'nullable|string|max:80', 'notes' => 'nullable|string|max:2000',
         ]);
     }
 }
