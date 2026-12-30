@@ -1,11 +1,16 @@
 // الصفحات تُطلب من السيرفر دائماً. عند انقطاع الإنترنت تُفتح نسخة العمل المحلية offline.html
-importScripts('sync.js?v=6');
+importScripts('sync.js?v=7');
 const at = f => new URL(f, location).href;
-const CACHE = 'wisam-v6', FONTS = 'wisam-fonts', OFFLINE = at('offline.html'), LOST = at('lost.html');
-const FILES = [OFFLINE, LOST, ...['app.css?v=6', 'app.js?v=6', 'sync.js?v=6', 'offline.js?v=6', 'icons/icon-192.png', 'manifest.json'].map(at)];
+const CACHE = 'wisam-v7', FONTS = 'wisam-fonts', OFFLINE = at('offline.html'), LOST = at('lost.html');
+const FILES = [OFFLINE, LOST, ...['app.css?v=7', 'app.js?v=7', 'sync.js?v=7', 'offline.js?v=7', 'icons/icon-192.png', 'manifest.json'].map(at)];
 const WAIT = 12000; // بعد هذه المدة تُعد الشبكة الضعيفة مقطوعة
 
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(async f => {
+  // رقم الإصدار في الرابط يتجاوز أي نسخة قديمة تخزّنها الاستضافة
+  const r = await fetch(f.includes('?') ? f : f + '?v=7', { cache: 'reload' });
+  if (!r.ok) throw new Error(f + ' ' + r.status);
+  await c.put(f, r);
+}))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE && x !== FONTS).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 
 // الصفحة المقابلة داخل النسخة المحلية

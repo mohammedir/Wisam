@@ -135,7 +135,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص النظام</title><link rel="stylesheet" href="app.css?v=6">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص النظام</title><link rel="stylesheet" href="app.css?v=7">
 <style>main{max-width:820px}li{padding:12px 0;border-bottom:1px solid var(--line)}ol{list-style:none;padding:0}pre{direction:ltr;text-align:left;background:var(--soft);padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}</style></head><body><main>
 <h1><?php echo $bad ? 'يوجد '.$bad.' أمر يحتاج إلى إصلاح' : 'كل شيء جاهز'; ?></h1>
 <p><?php echo $bad ? 'أصلحها بالترتيب من الأعلى، ثم حدّث الصفحة.' : 'يمكنك فتح النظام الآن.'; ?></p>

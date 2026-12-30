@@ -21,7 +21,7 @@
     <link rel="icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="{{ asset('app.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('app.css') }}?v=7">
 </head>
 <body>
 @auth
@@ -55,6 +55,7 @@
 @endauth
 <main>
     @auth<p id="sync-strip" class="msg no-print" role="status" hidden><a href="{{ asset('offline.html') }}#sync"></a></p>@endauth
+    @auth @if (request()->routeIs('dashboard'))<p id="ready" class="ready" role="status" hidden></p>@endif @endauth
     @if (session('ok'))<p class="msg ok" role="status">{{ session('ok') }}</p>@endif
     @if ($errors->any())
         <div class="msg err" role="alert">@foreach (array_unique($errors->all()) as $error)<p>{{ $error }}</p>@endforeach</div>
@@ -62,7 +63,7 @@
     @yield('content')
 </main>
 <dialog id="ask"><p></p><div class="row"><button type="button" class="btn main" value="yes">نعم، متابعة</button><button type="button" class="btn" value="no">لا، رجوع</button></div></dialog>
-<script src="{{ asset('sync.js') }}?v=6"></script>
-<script src="{{ asset('app.js') }}?v=6"></script>
+<script src="{{ asset('sync.js') }}?v=7"></script>
+<script src="{{ asset('app.js') }}?v=7"></script>
 </body>
 </html>

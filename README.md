@@ -136,7 +136,7 @@ php artisan db:seed --force
 php artisan migrate --force && php artisan optimize
 ```
 
-إذا عدّلت `app.css` أو `app.js`، فغيّر `v=6` في `layout.blade.php` و`sw.js` و`offline.html`، وغيّر اسم `CACHE` في `sw.js`.
+إذا عدّلت `app.css` أو `app.js`، فغيّر `v=7` في `layout.blade.php` و`sw.js` و`offline.html`، وغيّر اسم `CACHE` في `sw.js` و`app.js`، ورقم `sw.js?v=` في `app.js`.
 
 ## مكان الكود
 

@@ -139,12 +139,26 @@ window.wisam = (() => {
       strip.hidden = !n.length; strip.classList.toggle('err', bad > 0);
       link.textContent = bad ? bad + ' عملية سجلتها بلا إنترنت تحتاج إلى قرارك' : n.length + ' عملية بانتظار الرفع';
     };
+    // يخبر المستخدم هل يستطيع العمل على هذا الجهاز بلا إنترنت
+    const sign = document.getElementById('ready'), ready = async r => {
+      if (!sign) return;
+      const has = async () => 'caches' in self && await caches.has('wisam-v7') && !!(await navigator.serviceWorker.getRegistration(base))?.active?.scriptURL.endsWith('sw.js?v=7') && !!await caches.match(new URL(base + 'offline.html', location).href, { cacheName: 'wisam-v7' }) && !!await Sync.get('data');
+      sign.hidden = false; sign.className = 'ready';
+      if (r.state === 'ok' && !r.keep) return sign.textContent = 'العمل بلا إنترنت غير مفعّل. اخرج ثم ادخل مع اختيار «أبقني داخل الحساب».';
+      sign.textContent = 'جارٍ تجهيز هذا الجهاز للعمل بلا إنترنت…';
+      for (let i = 0; i < 30; i++) {
+        if (await has()) { sign.textContent = 'هذا الجهاز جاهز للعمل بلا إنترنت'; return sign.classList.add('yes'); }
+        await new Promise(y => setTimeout(y, 1000));
+      }
+      sign.textContent = 'لم يكتمل التجهيز للعمل بلا إنترنت. حدّث الصفحة والإنترنت متصل.';
+    };
     const go = async () => {
       const r = await Sync.run(); await mark();
       if (r.token) all('input[name=_token]').forEach(i => i.value = r.token);
       if (r.state === 'login') location.reload();
       if (r.sent && !document.querySelector('main form :focus')) { strip.hidden = false; link.textContent = 'رُفعت ' + r.sent + ' عملية سُجلت بلا إنترنت. اضغط لعرض التفاصيل'; }
       if (r.first) navigator.storage?.persist?.();
+      ready(r);
     };
     const safe = () => go().catch(console.error);
     safe(); addEventListener('online', safe);
@@ -158,7 +172,7 @@ window.wisam = (() => {
     });
   }
   // التثبيت كتطبيق
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js?v=7', { updateViaCache: 'none' }).catch(console.error);
   let promptEvent; const ins = document.getElementById('install');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvent = e; if (ins) ins.hidden = false; });
   ins?.addEventListener('click', async () => { promptEvent?.prompt(); await promptEvent?.userChoice; ins.hidden = true; });
