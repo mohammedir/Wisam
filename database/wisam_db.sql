@@ -242,4 +242,4 @@ INSERT INTO `settings` (`key`, `value`, `created_at`, `updated_at`) VALUES
 -- حساب مؤقت للتجربة المحلية. غيّر كلمة المرور بعد أول دخول.
 -- البريد: admin@wisam.local   كلمة المرور: Wisam@2026
 INSERT INTO `users` (`name`, `email`, `password`, `is_admin`, `active`, `created_at`, `updated_at`) VALUES
-  ('المدير', 'admin@wisam.local', '$2y$12$6E0sxVKCDJyRFjsiQ8bOmuD3uwCWH4oHbKM9HDiqYridMIK4nZXuq', 1, 1, NOW(), NOW());
+  ('المدير', 'w@gmail.com', '$2y$12$6E0sxVKCDJyRFjsiQ8bOmuD3uwCWH4oHbKM9HDiqYridMIK4nZXuq', 1, 1, NOW(), NOW());
